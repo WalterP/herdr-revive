@@ -947,7 +947,9 @@ export function attendedFlags(key, flags = []) {
       if (n === 2) while (i + 1 < flags.length && !String(flags[i + 1]).startsWith("-")) unit.push(String(flags[++i]));
     }
     const rule = own(rules, name) ? rules[name] : null;
-    const drop = rule === true || (typeof rule === "function" && rule(value));
+    // herdrMod fork: a named agent or profile can bring its own permissions, so a label can't pick one.
+    const picks = !rule && own(carry, name) && (carry[name] === AGENT_NAME || (carry[name] === NAME && /^(-p|--profile)$/.test(name)));
+    const drop = picks || rule === true || (typeof rule === "function" && rule(value));
     if (drop) dropped.push(unit.join(" "));
     else kept.push(...unit);
   }

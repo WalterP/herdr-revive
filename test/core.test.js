@@ -372,6 +372,9 @@ test("an automatic resume leaves out the flags that lift approvals or the sandbo
     ["claude", ["--permission-mode=acceptEdits"], [], ["--permission-mode=acceptEdits"]],
     ["claude", ["--permission-mode", "auto"], [], ["--permission-mode auto"]],
     ["claude", ["--permission-mode", "plan"], ["--permission-mode", "plan"], []],
+    // herdrMod fork: a named agent or profile can carry its own permissions.
+    ["claude", ["--agent", "reviewer", "--model", "opus"], ["--model", "opus"], ["--agent reviewer"]],
+    ["codex", ["-p", "work", "--profile=home", "-m", "o3"], ["-m", "o3"], ["-p work", "--profile=home"]],
     ["codex", ["--yolo", "-m", "o3"], ["-m", "o3"], ["--yolo"]],
     ["codex", ["--dangerously-bypass-approvals-and-sandbox"], [], ["--dangerously-bypass-approvals-and-sandbox"]],
     ["codex", ["-a", "never", "-s", "danger-full-access"], [], ["-a never", "-s danger-full-access"]],
