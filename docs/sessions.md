@@ -206,7 +206,7 @@ out:
 
 ```
 ↻ Revive  resuming Claude Code session 9e458eb4 · REVIVE_AUTO=0 skips this
-  without --dangerously-skip-permissions (only a resume from the Revive dialog keeps it)
+  without --dangerously-skip-permissions
 ```
 
 The original flags stay remembered for a later manual resume from the dialog.

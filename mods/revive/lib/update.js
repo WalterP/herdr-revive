@@ -13,7 +13,8 @@ export const VERSION = "0.19.1";
 const CHECK = true;
 export const REPO = "dmazlum/herdr-revive";
 export const RELEASES = `https://github.com/${REPO}/releases`;
-export const PROMPT = `Update the Revive mod from github.com/${REPO} to its latest release`;
+// herdrMod fork: installed from our fork only, so a new release is reviewed and merged there.
+export const PROMPT = `Review Revive's latest release from github.com/${REPO} and merge it into our fork`;
 const KEY = "revive.update";
 const DAY = 24 * 60 * 60 * 1000;
 const RETRY = 60 * 60 * 1000;

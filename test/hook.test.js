@@ -169,7 +169,7 @@ test("an automatic resume keeps its original flags through start and compaction 
   for (const source of ["resume", "compact"]) fixture.run({ ...start, source }, { env: { REVIVE_RESUME: JSON.stringify(resumed) } });
   const got = readRecord({ ...labels, ...fixture.set(fixture.calls()) });
   assert.deepEqual(got.flags, flags);
-  assert.deepEqual(command(got), ["claude", ...flags, "--resume", ID]);
+  assert.deepEqual(command(got), ["claude", "--model", "opus", "--resume", ID]);
   assert.deepEqual(command(got, "resume", { unattended: true }), ["claude", "--model", "opus", "--resume", ID]);
   fixture.run(end("other"));
   assert.equal(fixture.calls().length, 2, "a signal leaves the record available for manual resume");

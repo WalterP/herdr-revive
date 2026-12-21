@@ -143,7 +143,7 @@ export function codexResumeSession(argv) {
  *              core restart, with nobody watching) leaves out: the ones that
  *              lift approvals or the sandbox. `true` drops the flag, a
  *              function drops it when it returns true for the flag's value.
- *              A resume the person starts from the dialog keeps them.
+ *              herdrMod fork: a resume from the dialog leaves them out too.
  *
  * What is carried and what never is, and why: the flags travel through a
  * terminal label, which anything that can talk to herdr-core can write, and
@@ -223,7 +223,8 @@ export const AGENTS = {
     unattended: {
       "--dangerously-skip-permissions": true,
       "--allow-dangerously-skip-permissions": true,
-      "--permission-mode": unless("default", "manual", "plan", "dontAsk"),
+      // herdrMod fork: auto mode is kept; it still asks its checker.
+      "--permission-mode": unless("default", "manual", "plan", "dontAsk", "auto"),
     },
   },
   codex: {
@@ -1084,7 +1085,9 @@ export function command(rec, kind = "resume", { unattended = false, greeting = n
   if (!agent || typeof agent[kind] !== "function" || !validId(rec.session)) return null;
   const flags = safeFlags(rec.agent, rec.flags ?? []);
   // No variables: a resume runs with the shell's own (see `needs`).
-  const argv = agent[kind](rec.session, unattended ? attendedFlags(rec.agent, flags).kept : flags);
+  // herdrMod fork: every resume and fork drops the flags that lift approvals, not only an
+  // automatic one: a terminal label any local process can write must not turn them on.
+  const argv = agent[kind](rec.session, attendedFlags(rec.agent, flags).kept);
   return greets ? [...argv, ...agent.greet(greeting)] : argv;
 }
 
@@ -1407,7 +1410,7 @@ export function resumeScript(rec, engine, { greeting = null } = {}) {
   if (restores(rec)) notes.push(printfLine([["caution", RESTORE_NOTE]]));
   if (greeting && greetsInline(rec, greeting)) notes.push(printfLine([["dim", GREETING_NOTE]]));
   if (dropped.length) {
-    notes.push(printfLine([["caution", `  without ${dropped.join(", ")} (only a resume from the Revive dialog keeps ${dropped.length > 1 ? "them" : "it"})`]]));
+    notes.push(printfLine([["caution", `  without ${dropped.join(", ")}`]]));
   }
   const body = [
     ...notes.map((n) => `  ${n}`),
@@ -1491,7 +1494,7 @@ export function resumeScriptPwsh(rec, engine) {
   ])];
   if (restores(rec)) notes.push(psLine([["caution", RESTORE_NOTE]]));
   if (dropped.length) {
-    notes.push(psLine([["caution", `  without ${dropped.join(", ")} (only a resume from the Revive dialog keeps ${dropped.length > 1 ? "them" : "it"})`]]));
+    notes.push(psLine([["caution", `  without ${dropped.join(", ")}`]]));
   }
   const context = JSON.stringify({ agent: rec.agent, session: rec.session, flags: safeFlags(rec.agent, rec.flags ?? []) });
   return [

@@ -179,7 +179,7 @@ latest release* when a newer release is out. To do it:
   the terminal's theme): `↻ Revive` in bold blue, `  resuming `, the agent's name in
   bold, ` session 9e458eb4`, and ` · REVIVE_AUTO=0 skips this` dim. When flags that lift
   approvals or the sandbox were left out, a second line in yellow: `  without
-  --dangerously-skip-permissions (only a resume from the Revive dialog keeps it)`. When
+  --dangerously-skip-permissions`. When
   omp comes back with `--restore`, a line in yellow: `  and going on with its unfinished
   turn (--restore): it may run its tools again`. When the post-reboot message goes with
   it, a dim line: `  with the post-reboot message`.

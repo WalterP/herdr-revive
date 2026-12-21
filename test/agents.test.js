@@ -68,15 +68,15 @@ test("cursor carries force, model, sandbox and mode, and never MCP approval, a k
 });
 
 test("resume commands are built exactly", () => {
-  assert.deepEqual(command({ agent: "droid", session: ID, flags: ["--auto", "low"] }, "resume"), ["droid", "--auto", "low", "--resume", ID]);
+  assert.deepEqual(command({ agent: "droid", session: ID, flags: ["--auto", "low"] }, "resume"), ["droid", "--resume", ID]);
   assert.deepEqual(command({ agent: "cursor", session: ID, flags: ["--model", "gpt-5"] }, "resume"), ["cursor-agent", "--model", "gpt-5", "--resume", ID]);
-  // A record's flags pass the carry list again: a bypass stays, a plugin folder goes.
-  assert.deepEqual(command({ agent: "cursor", session: ID, flags: ["--force", "--plugin-dir", "/p", "--model", "gpt-5"] }, "resume"), ["cursor-agent", "--force", "--model", "gpt-5", "--resume", ID]);
+  // A record's flags pass the carry list again: a plugin folder goes, and (herdrMod fork) a bypass too.
+  assert.deepEqual(command({ agent: "cursor", session: ID, flags: ["--force", "--plugin-dir", "/p", "--model", "gpt-5"] }, "resume"), ["cursor-agent", "--model", "gpt-5", "--resume", ID]);
   assert.equal(command({ agent: "cursor", session: "bad id" }, "resume"), null);
 });
 
 test("droid forks with --fork; Cursor has no fork", () => {
-  assert.deepEqual(command({ agent: "droid", session: ID, flags: ["--auto", "low"] }, "fork"), ["droid", "--auto", "low", "--fork", ID]);
+  assert.deepEqual(command({ agent: "droid", session: ID, flags: ["--auto", "low"] }, "fork"), ["droid", "--fork", ID]);
   assert.equal(command({ agent: "cursor", session: ID, flags: [] }, "fork"), null);
   assert.equal(canFork("claude"), true);
   assert.equal(canFork("codex"), true);
@@ -199,7 +199,7 @@ test("muse's approval mode never comes back unattended", () => {
 
 test("muse resumes with `muse resume <id>` and has no fork", () => {
   const rec = { agent: "muse", session: ID, flags: ["--model", "m1", "--approval-mode", "never"] };
-  assert.deepEqual(command(rec), ["muse", "--model", "m1", "--approval-mode", "never", "resume", ID]);
+  assert.deepEqual(command(rec), ["muse", "--model", "m1", "resume", ID]);
   assert.deepEqual(command(rec, "resume", { unattended: true }), ["muse", "--model", "m1", "resume", ID]);
   assert.equal(command(rec, "fork"), null);
   assert.equal(canFork("muse"), false);
@@ -254,7 +254,7 @@ test("agy carries model, effort, mode, sandbox and agent, and drops bypasses una
 
 test("agy resumes with --conversation <id> and has no fork", () => {
   const rec = { agent: "agy", session: ID, flags: ["--model", "gemini-4", "--dangerously-skip-permissions", "--mode", "auto"] };
-  assert.deepEqual(command(rec), ["agy", "--model", "gemini-4", "--dangerously-skip-permissions", "--mode", "auto", "--conversation", ID]);
+  assert.deepEqual(command(rec), ["agy", "--model", "gemini-4", "--conversation", ID]);
   assert.deepEqual(command(rec, "resume", { unattended: true }), ["agy", "--model", "gemini-4", "--conversation", ID]);
   assert.equal(command(rec, "fork"), null);
   assert.equal(canFork("agy"), false);
@@ -315,9 +315,9 @@ test("grok's approval bypasses never come back unattended", () => {
 
 test("grok resumes with `grok --resume <id>` and forks with --fork-session", () => {
   const rec = { agent: "grok", session: ID, flags: ["-m", "m1", "--always-approve"] };
-  assert.deepEqual(command(rec), ["grok", "-m", "m1", "--always-approve", "--resume", ID]);
+  assert.deepEqual(command(rec), ["grok", "-m", "m1", "--resume", ID]);
   assert.deepEqual(command(rec, "resume", { unattended: true }), ["grok", "-m", "m1", "--resume", ID]);
-  assert.deepEqual(command(rec, "fork"), ["grok", "-m", "m1", "--always-approve", "--resume", ID, "--fork-session"]);
+  assert.deepEqual(command(rec, "fork"), ["grok", "-m", "m1", "--resume", ID, "--fork-session"]);
   assert.equal(canFork("grok"), true);
 });
 
@@ -375,9 +375,9 @@ test("Grok's unattended resume only carries its strict sandbox profile", () => {
       "revive.agent": "grok", "revive.session": ID,
       "revive.flags": JSON.stringify(["--sandbox", profile]),
     });
-    assert.deepEqual(command(rec), ["grok", "--sandbox", profile, "--resume", ID]);
-    assert.deepEqual(command(rec, "resume", { unattended: true }),
-      profile === "strict" ? ["grok", "--sandbox", "strict", "--resume", ID] : ["grok", "--resume", ID]);
+    const want = profile === "strict" ? ["grok", "--sandbox", "strict", "--resume", ID] : ["grok", "--resume", ID];
+    assert.deepEqual(command(rec), want);
+    assert.deepEqual(command(rec, "resume", { unattended: true }), want);
   }
 });
 
@@ -413,7 +413,7 @@ test("OpenCode keeps its private server and drops --auto unattended", () => {
 
 test("OpenCode resumes with --session and has no fork on the command line", () => {
   const id = OPENCODE_ID;
-  assert.deepEqual(command({ agent: "opencode", session: id, flags: ["--auto"] }), ["opencode", "--auto", "--session", id]);
+  assert.deepEqual(command({ agent: "opencode", session: id, flags: ["--auto"] }), ["opencode", "--session", id]);
   assert.deepEqual(command({ agent: "opencode", session: id, flags: ["--auto"] }, "resume", { unattended: true }), ["opencode", "--session", id]);
   assert.equal(command({ agent: "opencode", session: id, flags: [] }, "fork"), null);
   assert.equal(canFork("opencode"), false);

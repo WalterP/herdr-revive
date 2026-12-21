@@ -122,8 +122,8 @@ const REC = { agent: "claude", session: ID, cwd: "C:\\work\\it's here", flags: [
 
 test("a resume line for PowerShell goes to the folder and runs the agent with &", () => {
   assert.equal(resumeLine(REC, { dialect: "pwsh" }),
-    `Set-Location -LiteralPath 'C:\\work\\it''s here'; & claude --model opus --dangerously-skip-permissions --resume ${ID}`);
-  assert.equal(resumeLine({ ...REC, cwd: null }, { dialect: "pwsh" }), `& claude --model opus --dangerously-skip-permissions --resume ${ID}`);
+    `Set-Location -LiteralPath 'C:\\work\\it''s here'; & claude --model opus --resume ${ID}`);
+  assert.equal(resumeLine({ ...REC, cwd: null }, { dialect: "pwsh" }), `& claude --model opus --resume ${ID}`);
   // An unattended line leaves the bypass out, as in POSIX.
   assert.equal(resumeLine(REC, { dialect: "pwsh", unattended: true }), `Set-Location -LiteralPath 'C:\\work\\it''s here'; & claude --model opus --resume ${ID}`);
   // POSIX is unchanged.

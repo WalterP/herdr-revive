@@ -190,9 +190,9 @@ test("only omp can go on with an interrupted turn, and only when the terminal op
 
 test("a restoring resume says so, keeps the rest of the resume's rules, and is quoted the same way", () => {
   const rec = { agent: "omp", session: ID, cwd: "/w", flags: ["--auto-approve", "--model", "m"], needs: [], restore: true };
-  assert.equal(resumeLine(rec), `cd -- /w && omp --auto-approve --model m --restore ${ID}`, "by hand, as --resume keeps its flags");
+  assert.equal(resumeLine(rec), `cd -- /w && omp --model m --restore ${ID}`, "by hand, without the flags that lift approvals too");
   assert.match(resumeLine(rec, { unattended: true }), new RegExp(`' omp --model m --restore ${ID}$`), "automatically, without the flags that lift approvals");
-  assert.equal(needsCommand({ ...rec, needs: ["PI_CODING_AGENT_DIR"] }), `cd -- /w && omp --auto-approve --model m --restore ${ID}`);
+  assert.equal(needsCommand({ ...rec, needs: ["PI_CODING_AGENT_DIR"] }), `cd -- /w && omp --model m --restore ${ID}`);
   for (const script of [resumeScript(rec, "/e"), resumeScriptPwsh(rec, "/e")]) {
     assert.match(script, /--restore/);
     assert.match(script, /going on with its unfinished turn \(--restore\): it may run its tools again/);
@@ -370,7 +370,7 @@ test("an automatic resume leaves out the flags that lift approvals or the sandbo
     ["claude", ["--allow-dangerously-skip-permissions"], [], ["--allow-dangerously-skip-permissions"]],
     ["claude", ["--permission-mode", "bypassPermissions"], [], ["--permission-mode bypassPermissions"]],
     ["claude", ["--permission-mode=acceptEdits"], [], ["--permission-mode=acceptEdits"]],
-    ["claude", ["--permission-mode", "auto"], [], ["--permission-mode auto"]],
+    ["claude", ["--permission-mode", "auto"], ["--permission-mode", "auto"], []],
     ["claude", ["--permission-mode", "plan"], ["--permission-mode", "plan"], []],
     ["codex", ["--yolo", "-m", "o3"], ["-m", "o3"], ["--yolo"]],
     ["codex", ["--dangerously-bypass-approvals-and-sandbox"], [], ["--dangerously-bypass-approvals-and-sandbox"]],
@@ -386,13 +386,13 @@ test("an automatic resume leaves out the flags that lift approvals or the sandbo
   for (const [agent, flags, kept, dropped] of cases) {
     const r = rec(agent, flags);
     assert.deepEqual(attendedFlags(agent, r.flags), { kept, dropped }, `${agent} ${flags.join(" ")}`);
-    // By hand (the dialog), the session comes back the way it ran; automatically, without them.
-    assert.deepEqual(command(r), AGENTS[agent].resume(ID, flags), `${agent}: kept by hand`);
+    // herdrMod fork: by hand (the dialog) too, without them.
+    assert.deepEqual(command(r), AGENTS[agent].resume(ID, kept), `${agent}: left out by hand`);
     assert.deepEqual(command(r, "resume", { unattended: true }), AGENTS[agent].resume(ID, kept), `${agent}: left out`);
   }
   const script = resumeScript(rec("claude", ["--dangerously-skip-permissions", "--permission-mode", "bypassPermissions"]), "/e");
   // Its own line, in yellow, under the note.
-  assert.match(script, /\\033\[33m%s\\033\[0m\\n' ' {2}without --dangerously-skip-permissions, --permission-mode bypassPermissions \(only a resume from the Revive dialog keeps them\)'/);
+  assert.match(script, /\\033\[33m%s\\033\[0m\\n' ' {2}without --dangerously-skip-permissions, --permission-mode bypassPermissions'/);
   assert.match(script, /claude --resume 9e458eb4/);
   assert.doesNotMatch(resumeScript(rec("claude", ["--model", "opus"]), "/e"), /without/);
 });
