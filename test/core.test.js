@@ -370,7 +370,7 @@ test("an automatic resume leaves out the flags that lift approvals or the sandbo
     ["claude", ["--allow-dangerously-skip-permissions"], [], ["--allow-dangerously-skip-permissions"]],
     ["claude", ["--permission-mode", "bypassPermissions"], [], ["--permission-mode bypassPermissions"]],
     ["claude", ["--permission-mode=acceptEdits"], [], ["--permission-mode=acceptEdits"]],
-    ["claude", ["--permission-mode", "auto"], ["--permission-mode", "auto"], []],
+    ["claude", ["--permission-mode", "auto"], [], ["--permission-mode auto"]],
     ["claude", ["--permission-mode", "plan"], ["--permission-mode", "plan"], []],
     ["codex", ["--yolo", "-m", "o3"], ["-m", "o3"], ["--yolo"]],
     ["codex", ["--dangerously-bypass-approvals-and-sandbox"], [], ["--dangerously-bypass-approvals-and-sandbox"]],

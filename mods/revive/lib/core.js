@@ -223,8 +223,7 @@ export const AGENTS = {
     unattended: {
       "--dangerously-skip-permissions": true,
       "--allow-dangerously-skip-permissions": true,
-      // herdrMod fork: auto mode is kept; it still asks its checker.
-      "--permission-mode": unless("default", "manual", "plan", "dontAsk", "auto"),
+      "--permission-mode": unless("default", "manual", "plan", "dontAsk"),
     },
   },
   codex: {
